@@ -1,0 +1,1364 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CleanParse A2A Micro-API",
+    "description": "Zero-LLM-cost deterministic Web/HTML/Text parser & lossless Table normalizer exposing both REST (RapidAPI-ready) and MCP JSON-RPC 2.0 A2A endpoints.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Health",
+        "operationId": "healthCheck",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Healthcheck"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/pricing": {
+      "get": {
+        "tags": [
+          "Discovery"
+        ],
+        "summary": "Pricing",
+        "operationId": "getPricing",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Getpricing"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/.well-known/agent.json": {
+      "get": {
+        "tags": [
+          "Discovery"
+        ],
+        "summary": "Agent Card",
+        "description": "A2A discovery card advertising REST + MCP capabilities and pricing.",
+        "operationId": "getAgentCard",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Getagentcard"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/keys/issue": {
+      "post": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "Issue Key",
+        "operationId": "issueApiKey",
+        "parameters": [
+          {
+            "name": "X-Admin-Secret",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Secret"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueKeyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueKeyResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/usage": {
+      "get": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "Get Usage",
+        "operationId": "getUsage",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-RapidAPI-Proxy-Secret",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Rapidapi-Proxy-Secret"
+            }
+          },
+          {
+            "name": "X-RapidAPI-User",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Rapidapi-User"
+            }
+          },
+          {
+            "name": "X-RapidAPI-Subscription",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Rapidapi-Subscription"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/revenue": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Admin Revenue",
+        "operationId": "getAdminRevenue",
+        "parameters": [
+          {
+            "name": "X-Admin-Secret",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Secret"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Getadminrevenue"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/extract": {
+      "post": {
+        "tags": [
+          "Extraction"
+        ],
+        "summary": "Extract Document",
+        "operationId": "extractDocument",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-RapidAPI-Proxy-Secret",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Rapidapi-Proxy-Secret"
+            }
+          },
+          {
+            "name": "X-RapidAPI-User",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Rapidapi-User"
+            }
+          },
+          {
+            "name": "X-RapidAPI-Subscription",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Rapidapi-Subscription"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtractRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExtractResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/extract/tables": {
+      "post": {
+        "tags": [
+          "Extraction"
+        ],
+        "summary": "Extract Tables",
+        "operationId": "extractTables",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-RapidAPI-Proxy-Secret",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Rapidapi-Proxy-Secret"
+            }
+          },
+          {
+            "name": "X-RapidAPI-User",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Rapidapi-User"
+            }
+          },
+          {
+            "name": "X-RapidAPI-Subscription",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Rapidapi-Subscription"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TableExtractRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TableExtractResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mcp": {
+      "post": {
+        "tags": [
+          "MCP A2A"
+        ],
+        "summary": "Mcp Endpoint",
+        "operationId": "mcpJsonRpc",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-RapidAPI-Proxy-Secret",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Rapidapi-Proxy-Secret"
+            }
+          },
+          {
+            "name": "X-RapidAPI-User",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Rapidapi-User"
+            }
+          },
+          {
+            "name": "X-RapidAPI-Subscription",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Rapidapi-Subscription"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ContentStats": {
+        "properties": {
+          "raw_input_chars": {
+            "type": "integer",
+            "title": "Raw Input Chars"
+          },
+          "clean_text_chars": {
+            "type": "integer",
+            "title": "Clean Text Chars"
+          },
+          "markdown_chars": {
+            "type": "integer",
+            "title": "Markdown Chars"
+          },
+          "word_count": {
+            "type": "integer",
+            "title": "Word Count"
+          },
+          "estimated_raw_tokens": {
+            "type": "integer",
+            "title": "Estimated Raw Tokens"
+          },
+          "estimated_markdown_tokens": {
+            "type": "integer",
+            "title": "Estimated Markdown Tokens"
+          },
+          "token_reduction_pct": {
+            "type": "number",
+            "title": "Token Reduction Pct"
+          },
+          "table_count": {
+            "type": "integer",
+            "title": "Table Count"
+          },
+          "link_count": {
+            "type": "integer",
+            "title": "Link Count"
+          },
+          "heading_count": {
+            "type": "integer",
+            "title": "Heading Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "raw_input_chars",
+          "clean_text_chars",
+          "markdown_chars",
+          "word_count",
+          "estimated_raw_tokens",
+          "estimated_markdown_tokens",
+          "token_reduction_pct",
+          "table_count",
+          "link_count",
+          "heading_count"
+        ],
+        "title": "ContentStats"
+      },
+      "DocumentPayload": {
+        "properties": {
+          "source_type": {
+            "type": "string",
+            "enum": [
+              "url",
+              "html",
+              "text"
+            ],
+            "title": "Source Type"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/ExtractedMetadata"
+          },
+          "headings": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Headings"
+          },
+          "content_text": {
+            "type": "string",
+            "title": "Content Text"
+          },
+          "markdown": {
+            "type": "string",
+            "title": "Markdown"
+          },
+          "tables": {
+            "items": {
+              "$ref": "#/components/schemas/ExtractedTable"
+            },
+            "type": "array",
+            "title": "Tables"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/ExtractedLink"
+            },
+            "type": "array",
+            "title": "Links"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/ContentStats"
+          },
+          "validation_warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Validation Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_type",
+          "metadata",
+          "headings",
+          "content_text",
+          "markdown",
+          "tables",
+          "links",
+          "stats"
+        ],
+        "title": "DocumentPayload"
+      },
+      "ExtractRequest": {
+        "properties": {
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url",
+            "description": "Public HTTP(S) URL to fetch and parse (SSRF-protected)."
+          },
+          "html": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Html",
+            "description": "Raw HTML document string to parse locally with zero LLM cost."
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text",
+            "description": "Raw plain text or markdown-like text to normalize into structured JSON & Markdown."
+          },
+          "include_tables": {
+            "type": "boolean",
+            "title": "Include Tables",
+            "description": "Extract normalized 2D tables as JSON and Markdown.",
+            "default": true
+          },
+          "include_links": {
+            "type": "boolean",
+            "title": "Include Links",
+            "description": "Extract deduplicated hyperlinks with anchor text.",
+            "default": true
+          },
+          "max_markdown_chars": {
+            "type": "integer",
+            "maximum": 500000.0,
+            "minimum": 100.0,
+            "title": "Max Markdown Chars",
+            "description": "Maximum character budget for returned LLM Markdown.",
+            "default": 100000
+          }
+        },
+        "type": "object",
+        "title": "ExtractRequest",
+        "examples": [
+          {
+            "html": "<html><head><title>Q4 Report</title></head><body><main><h1>Q4 Earnings</h1><table><tr><th>Metric</th><th>Value</th></tr><tr><td>Revenue</td><td>$12.4M</td></tr></table></main></body></html>",
+            "include_links": true,
+            "include_tables": true,
+            "max_markdown_chars": 50000
+          }
+        ]
+      },
+      "ExtractResponse": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok",
+            "default": true
+          },
+          "document": {
+            "$ref": "#/components/schemas/DocumentPayload"
+          },
+          "metering": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Metering"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document",
+          "metering"
+        ],
+        "title": "ExtractResponse"
+      },
+      "ExtractedLink": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "href": {
+            "type": "string",
+            "title": "Href"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "href"
+        ],
+        "title": "ExtractedLink"
+      },
+      "ExtractedMetadata": {
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "author": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author"
+          },
+          "published_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published Date"
+          },
+          "canonical_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canonical Url"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "site_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site Name"
+          },
+          "open_graph": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Open Graph"
+          },
+          "json_ld_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Json Ld Types"
+          }
+        },
+        "type": "object",
+        "title": "ExtractedMetadata"
+      },
+      "ExtractedTable": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "caption": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caption"
+          },
+          "headers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Headers"
+          },
+          "rows": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "records": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Records"
+          },
+          "row_count": {
+            "type": "integer",
+            "title": "Row Count"
+          },
+          "col_count": {
+            "type": "integer",
+            "title": "Col Count"
+          },
+          "markdown": {
+            "type": "string",
+            "title": "Markdown"
+          }
+        },
+        "type": "object",
+        "required": [
+          "index",
+          "headers",
+          "rows",
+          "records",
+          "row_count",
+          "col_count",
+          "markdown"
+        ],
+        "title": "ExtractedTable"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "IssueKeyRequest": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Label",
+            "description": "Owner or agent label."
+          },
+          "plan": {
+            "type": "string",
+            "enum": [
+              "free",
+              "pro",
+              "enterprise"
+            ],
+            "title": "Plan",
+            "default": "free"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "title": "IssueKeyRequest"
+      },
+      "IssueKeyResponse": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok",
+            "default": true
+          },
+          "api_key": {
+            "type": "string",
+            "title": "Api Key"
+          },
+          "key_prefix": {
+            "type": "string",
+            "title": "Key Prefix"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "plan": {
+            "type": "string",
+            "title": "Plan"
+          },
+          "daily_limit": {
+            "type": "integer",
+            "title": "Daily Limit"
+          },
+          "price_per_1k_usd": {
+            "type": "number",
+            "title": "Price Per 1K Usd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "api_key",
+          "key_prefix",
+          "label",
+          "plan",
+          "daily_limit",
+          "price_per_1k_usd"
+        ],
+        "title": "IssueKeyResponse"
+      },
+      "TableExtractRequest": {
+        "properties": {
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url",
+            "description": "Public HTTP(S) URL to fetch."
+          },
+          "html": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Html",
+            "description": "Raw HTML string containing tables."
+          }
+        },
+        "type": "object",
+        "title": "TableExtractRequest"
+      },
+      "TableExtractResponse": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok",
+            "default": true
+          },
+          "source_type": {
+            "type": "string",
+            "enum": [
+              "url",
+              "html"
+            ],
+            "title": "Source Type"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "table_count": {
+            "type": "integer",
+            "title": "Table Count"
+          },
+          "tables": {
+            "items": {
+              "$ref": "#/components/schemas/ExtractedTable"
+            },
+            "type": "array",
+            "title": "Tables"
+          },
+          "metering": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Metering"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_type",
+          "table_count",
+          "tables",
+          "metering"
+        ],
+        "title": "TableExtractResponse"
+      },
+      "UsageResponse": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok",
+            "default": true
+          },
+          "principal_id": {
+            "type": "string",
+            "title": "Principal Id"
+          },
+          "auth_source": {
+            "type": "string",
+            "title": "Auth Source"
+          },
+          "plan": {
+            "type": "string",
+            "title": "Plan"
+          },
+          "day_utc": {
+            "type": "string",
+            "title": "Day Utc"
+          },
+          "used_today": {
+            "type": "integer",
+            "title": "Used Today"
+          },
+          "daily_limit": {
+            "type": "integer",
+            "title": "Daily Limit"
+          },
+          "remaining_today": {
+            "type": "integer",
+            "title": "Remaining Today"
+          },
+          "total_requests": {
+            "type": "integer",
+            "title": "Total Requests"
+          },
+          "estimated_revenue_usd": {
+            "type": "number",
+            "title": "Estimated Revenue Usd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "principal_id",
+          "auth_source",
+          "plan",
+          "day_utc",
+          "used_today",
+          "daily_limit",
+          "remaining_today",
+          "total_requests",
+          "estimated_revenue_usd"
+        ],
+        "title": "UsageResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "Direct API key issued via /v1/keys/issue"
+      },
+      "RapidAPIProxySecret": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-RapidAPI-Proxy-Secret",
+        "description": "RapidAPI verified proxy secret header"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://cleanparse-a2a-api.onrender.com",
+      "description": "Production (Render)"
+    },
+    {
+      "url": "http://localhost:8000",
+      "description": "Local development"
+    }
+  ]
+}

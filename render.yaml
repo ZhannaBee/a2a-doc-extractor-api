@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: cleanparse-a2a-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: MICRO_API_DB_PATH
+        value: /tmp/metering.db
+      - key: FREE_DAILY_LIMIT
+        value: "50"
+      - key: ALLOW_SELF_SERVE_FREE_KEYS
+        value: "true"
+      - key: ADMIN_SECRET
+        generateValue: true
+      - key: RAPIDAPI_PROXY_SECRET
+        sync: false

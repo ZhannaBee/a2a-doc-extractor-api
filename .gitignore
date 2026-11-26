@@ -1,0 +1,27 @@
+# Environments & secrets
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# SQLite metering DB & runtime data
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+
+# Python & pytest caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
