@@ -4,7 +4,7 @@
 > - **RapidAPI Marketplace:** [CleanParse AI Web & Table Extractor](https://rapidapi.com/ZhannaBee/api/cleanparse-ai-web-table-extractor)
 > - **Live Docs & MCP Endpoint:** [Swagger UI](https://cleanparse-a2a-api.onrender.com/docs) · `https://cleanparse-a2a-api.onrender.com/mcp`
 > - **Apify Actor (SaaS Pricing Monitor):** [Run on Apify Store](https://apify.com/heralded_bounty/apify-saas-pricing-monitor) · [GitHub](https://github.com/ZhannaBee/apify-saas-pricing-monitor)
-> - **n8n & Make Automation Pack ($19):** [AI Competitor Pricing & Web Intel Pack on Gumroad](https://9413612092659.gumroad.com/l/znvqh)
+> - **n8n & Make Automation Pack ($19):** [AI Competitor Pricing & Web Intel Pack on Gumroad](https://9413612092659.gumroad.com/l/competitor-intel-n8n-make)
 
 Zero-LLM-cost deterministic Web/HTML/Text extraction & lossless Table normalizer with **FastAPI REST** + **MCP JSON-RPC 2.0** dual endpoints, SQLite billing/rate-limit metering, RapidAPI proxy verification, and one-click Render cloud deployment.
 
