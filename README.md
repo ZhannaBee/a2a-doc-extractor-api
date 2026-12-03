@@ -13,6 +13,8 @@ Zero-LLM-cost deterministic Web/HTML/Text extraction & lossless Table normalizer
 - **Dual A2A Interface:**
   - **REST API:** `POST /v1/extract`, `POST /v1/extract/tables`, `POST /v1/keys/issue`, `GET /v1/usage`, `GET /v1/pricing`, `GET /health`, `GET /.well-known/agent.json`
   - **MCP JSON-RPC 2.0:** `POST /mcp` (`initialize`, `tools/list`, `tools/call` for `extract_document`, `extract_tables`, `check_quota`)
+    - `initialize`, `ping`, `tools/list` and `notifications/initialized` are **public** (no API key) so MCP registries and clients can discover the server.
+    - `tools/call` always requires `X-API-Key`, `Authorization: Bearer`, or verified RapidAPI proxy headers (unauthenticated calls return `401`).
 - **Billing & Rate-Limit Gate (`SQLite WAL`):**
   - SHA-256 hashed API keys (`X-API-Key` / `Authorization: Bearer`)
   - Constant-time RapidAPI proxy verification (`X-RapidAPI-Proxy-Secret` + `X-RapidAPI-User` + `X-RapidAPI-Subscription`)

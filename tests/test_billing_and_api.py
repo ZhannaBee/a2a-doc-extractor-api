@@ -197,13 +197,66 @@ def test_url_fetch_mock_ssrf_and_payload_limits(test_env) -> None:
     assert client.get("/v1/usage", headers=headers).json()["used_today"] == 1
 
 
+def test_mcp_unauthenticated_handshake_allowed_tool_calls_blocked(test_env) -> None:
+    """Remote registries (Glama, mcp.so, ...) probe /mcp without credentials."""
+    client, _, _ = test_env
+
+    # initialize / ping / tools/list answer without any auth headers
+    r_init = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "initialize"})
+    assert r_init.status_code == 200
+    assert r_init.json()["result"]["protocolVersion"] == "2024-11-05"
+    assert r_init.json()["result"]["serverInfo"]["name"]
+
+    r_ping = client.post("/mcp", json={"jsonrpc": "2.0", "id": 2, "method": "ping"})
+    assert r_ping.status_code == 200
+    assert r_ping.json()["result"] == {}
+
+    r_list = client.post("/mcp", json={"jsonrpc": "2.0", "id": 3, "method": "tools/list"})
+    assert r_list.status_code == 200
+    assert {t["name"] for t in r_list.json()["result"]["tools"]} == {
+        "extract_document",
+        "extract_tables",
+        "check_quota",
+    }
+
+    # notifications/initialized is a notification: accepted with no body
+    r_note = client.post("/mcp", json={"jsonrpc": "2.0", "method": "notifications/initialized"})
+    assert r_note.status_code == 202
+    assert r_note.text == ""
+
+    # Tool execution still requires credentials
+    for tool in ("extract_document", "extract_tables", "check_quota"):
+        r_call = client.post(
+            "/mcp",
+            json={
+                "jsonrpc": "2.0",
+                "id": 10,
+                "method": "tools/call",
+                "params": {"name": tool, "arguments": {"html": SAMPLE_HTML}},
+            },
+        )
+        assert r_call.status_code == 401
+
+    # Unknown methods and non-RPC bodies still do not get through unauthenticated
+    r_unknown = client.post("/mcp", json={"jsonrpc": "2.0", "id": 11, "method": "unknown/method"})
+    assert r_unknown.status_code == 401
+
+    # Unauthenticated discovery burns no quota and creates no usage rows
+    conn = sqlite3.connect(str(test_env[1].db_path))
+    assert conn.execute("SELECT COUNT(*) FROM usage_logs").fetchone()[0] == 0
+    conn.close()
+
+
 def test_mcp_dual_endpoint_jsonrpc_and_quota_parity(test_env) -> None:
     client, _, _ = test_env
     key = client.post("/v1/keys/issue", json={"label": "mcp-agent", "plan": "free"}).json()["api_key"]
     headers = {"X-API-Key": key}
 
-    # Unauthenticated MCP call blocked with 401
-    r_unauth = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+    # Unauthenticated tool execution blocked with 401
+    r_unauth = client.post(
+        "/mcp",
+        json={"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "extract_document", "arguments": {"text": "hi"}}},
+    )
     assert r_unauth.status_code == 401
 
     # initialize & tools/list do NOT consume daily quota

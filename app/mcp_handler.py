@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import time
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from app.billing import AuthContext, BillingStore
 from app.config import Settings
@@ -73,11 +73,16 @@ def _rpc_err(req_id: Any, code: int, message: str, data: Any = None) -> Dict[str
 async def handle_mcp_request(
     payload: Dict[str, Any],
     *,
-    ctx: AuthContext,
+    ctx: Optional[AuthContext],
     store: BillingStore,
     settings: Settings,
 ) -> Dict[str, Any]:
-    """Process a single MCP JSON-RPC 2.0 request."""
+    """Process a single MCP JSON-RPC 2.0 request.
+
+    ``ctx`` is ``None`` for unauthenticated discovery/handshake methods
+    (``initialize``, ``tools/list``, ``ping``, notifications); every method that
+    reads usage or runs a tool requires an authenticated context.
+    """
     req_id = payload.get("id")
     method = payload.get("method")
     params = payload.get("params") or {}
@@ -112,6 +117,7 @@ async def handle_mcp_request(
     t0 = time.perf_counter()
 
     if tool_name == "check_quota":
+        assert ctx is not None  # tools/call always authenticates
         usage = store.get_principal_usage(ctx)
         return _rpc_ok(
             req_id,
@@ -124,6 +130,8 @@ async def handle_mcp_request(
 
     if tool_name not in ("extract_document", "extract_tables"):
         return _rpc_err(req_id, -32602, f"Unknown MCP tool: {tool_name}")
+
+    assert ctx is not None  # tools/call always authenticates
 
     url = args.get("url")
     html = args.get("html")

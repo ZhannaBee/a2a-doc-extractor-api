@@ -31,6 +31,19 @@ from app.schemas import (
 )
 
 
+MCP_PUBLIC_METHODS = frozenset(
+    {
+        "initialize",
+        "ping",
+        "tools/list",
+        "resources/list",
+        "prompts/list",
+        "notifications/initialized",
+        "notifications/cancelled",
+    }
+)
+
+
 def _extract_bearer_token(authorization: Optional[str]) -> Optional[str]:
     if not authorization:
         return None
@@ -396,7 +409,21 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
         method = payload.get("method")
         tool_name = (payload.get("params") or {}).get("name") if isinstance(payload.get("params"), dict) else None
-        # Only billable extraction tool calls consume daily quota; initialize/tools/list/check_quota require auth but don't burn quota
+        # MCP handshake/discovery methods are public so remote registries and clients can
+        # inspect the server without credentials. Real tool execution stays authenticated.
+        is_public = isinstance(method, str) and (
+            method in MCP_PUBLIC_METHODS or method.startswith("notifications/")
+        )
+        is_notification = "id" not in payload
+
+        if is_public:
+            rpc_response = await handle_mcp_request(payload, ctx=None, store=store, settings=cfg)
+            if is_notification:
+                # JSON-RPC notifications get no response body.
+                return Response(status_code=202)
+            return JSONResponse(content=rpc_response)
+
+        # Only billable extraction tool calls consume daily quota; check_quota requires auth but doesn't burn quota
         consume_quota = method == "tools/call" and tool_name in ("extract_document", "extract_tables")
 
         ctx = _authenticate(
