@@ -361,3 +361,40 @@ def test_openapi_spec_and_deployment_manifests(test_env) -> None:
     assert svc["healthCheckPath"] == "/health"
     env_keys = {e["key"] for e in svc["envVars"]}
     assert {"RAPIDAPI_PROXY_SECRET", "ADMIN_SECRET", "FREE_DAILY_LIMIT"}.issubset(env_keys)
+
+
+def test_mcp_tools_list_exposes_explicit_annotations(test_env) -> None:
+    """MCP directory audits require all four boolean hints on every tool."""
+    client, _, _ = test_env
+
+    r_list = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+    assert r_list.status_code == 200
+    tools = {t["name"]: t for t in r_list.json()["result"]["tools"]}
+    assert set(tools) == {"extract_document", "extract_tables", "check_quota"}
+
+    hint_keys = {"readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"}
+    for name, tool in tools.items():
+        annotations = tool.get("annotations")
+        assert isinstance(annotations, dict), f"{name} has no annotations object"
+        assert hint_keys.issubset(annotations), f"{name} is missing hints: {hint_keys - set(annotations)}"
+        for key in hint_keys:
+            assert isinstance(annotations[key], bool), f"{name}.{key} must be a boolean"
+
+    # Extractor tools read public web pages: read-only and open-world, but not destructive.
+    for name in ("extract_document", "extract_tables"):
+        assert tools[name]["annotations"] == {
+            "title": tools[name]["annotations"]["title"],
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": True,
+        }
+
+    # check_quota only reads this server's local metering state: closed world.
+    assert tools["check_quota"]["annotations"] == {
+        "title": tools["check_quota"]["annotations"]["title"],
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": False,
+    }

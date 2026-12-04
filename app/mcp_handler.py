@@ -36,6 +36,13 @@ MCP_TOOLS: List[Dict[str, Any]] = [
                 "max_markdown_chars": {"type": "integer", "default": 100000},
             },
         },
+        "annotations": {
+            "title": "Extract Document",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": True,
+        },
     },
     {
         "name": "extract_tables",
@@ -50,11 +57,25 @@ MCP_TOOLS: List[Dict[str, Any]] = [
                 "html": {"type": "string", "description": "Raw HTML string containing tables."},
             },
         },
+        "annotations": {
+            "title": "Extract Tables",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": True,
+        },
     },
     {
         "name": "check_quota",
         "description": "Check remaining daily API quota, plan tier, and metering summary for the caller.",
         "inputSchema": {"type": "object", "properties": {}},
+        "annotations": {
+            "title": "Check Quota",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
     },
 ]
 
