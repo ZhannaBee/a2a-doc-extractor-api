@@ -1,6 +1,6 @@
 # CleanParse A2A Micro-API (Stage 3)
 
-[![M8ven Score](https://m8ven.ai/badge/mcp/zhannabee-a2a-doc-extractor-api-78jka9?v=19e5e2e7bac1f0b11cae96075f519375)](https://m8ven.ai/mcp/zhannabee-a2a-doc-extractor-api-78jka9?s=readme)
+[![M8ven Verified](https://m8ven.ai/badge/mcp/zhannabee-a2a-doc-extractor-api-78jka9?v=19e5e2e7bac1f0b11cae96075f519375&variant=verified)](https://m8ven.ai/mcp/zhannabee-a2a-doc-extractor-api-78jka9?s=readme)
 
 > **Try it live & Automation Suite:**
 > - **RapidAPI Marketplace:** [CleanParse AI Web & Table Extractor](https://rapidapi.com/ZhannaBee/api/cleanparse-ai-web-table-extractor)
